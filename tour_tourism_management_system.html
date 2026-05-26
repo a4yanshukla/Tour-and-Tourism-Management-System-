@@ -1,0 +1,736 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-sans, sans-serif); }
+  body { background: transparent; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  .page { display: none; padding: 1rem 0; }
+  .page.active { display: block; }
+
+  /* HEADER */
+  .header { background: #1a6b4a; border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 1.2rem; display: flex; align-items: center; justify-content: space-between; }
+  .header-title { color: #fff; font-size: 20px; font-weight: 500; }
+  .header-sub { color: #a8e6c8; font-size: 13px; margin-top: 2px; }
+  .header-globe { font-size: 28px; }
+
+  /* NAV BAR */
+  .nav-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .nav-btn { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: 8px; padding: 6px 14px; font-size: 13px; color: var(--color-text-primary); cursor: pointer; transition: background 0.15s; }
+  .nav-btn:hover { background: var(--color-background-tertiary); }
+  .nav-btn.active { background: #1a6b4a; color: #fff; border-color: #1a6b4a; }
+
+  /* SEARCH BAR */
+  .search-row { display: flex; gap: 8px; margin-bottom: 1.2rem; }
+  .search-input { flex: 1; padding: 8px 12px; font-size: 14px; border: 0.5px solid var(--color-border-secondary); border-radius: 8px; background: var(--color-background-primary); color: var(--color-text-primary); }
+  .search-btn { background: #1a6b4a; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 13px; cursor: pointer; }
+  .search-btn:hover { background: #145c3d; }
+  .filter-btn { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: 8px; padding: 8px 14px; font-size: 13px; color: var(--color-text-primary); cursor: pointer; }
+  .filter-btn:hover { background: var(--color-background-tertiary); }
+
+  /* DESTINATION CARDS GRID */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .dest-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 12px; padding: 0; overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+  .dest-card:hover { border-color: #1a6b4a; }
+  .card-banner { height: 70px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .card-body { padding: 12px; }
+  .card-city { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .card-country { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .card-price { font-size: 13px; font-weight: 500; color: #1a6b4a; margin-bottom: 6px; }
+  .card-stars { font-size: 12px; color: #e0a800; margin-bottom: 8px; }
+  .view-btn { width: 100%; background: #1a6b4a; color: #fff; border: none; border-radius: 7px; padding: 7px; font-size: 13px; cursor: pointer; }
+  .view-btn:hover { background: #145c3d; }
+
+  /* DETAIL PAGE */
+  .back-btn { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: 8px; padding: 7px 16px; font-size: 13px; color: var(--color-text-primary); cursor: pointer; margin-bottom: 1rem; }
+  .back-btn:hover { background: var(--color-background-tertiary); }
+  .detail-banner { height: 110px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 54px; margin-bottom: 1rem; }
+  .detail-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .detail-city { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .detail-country { font-size: 14px; color: var(--color-text-secondary); }
+  .detail-badge { background: #e6f4ed; color: #1a6b4a; border-radius: 8px; padding: 6px 14px; font-size: 14px; font-weight: 500; }
+  .detail-tabs { display: flex; gap: 6px; margin-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 8px; }
+  .tab-btn { background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: 7px; padding: 6px 14px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; }
+  .tab-btn.active { background: #1a6b4a; color: #fff; border-color: #1a6b4a; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .attractions-list { list-style: none; }
+  .attractions-list li { padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 14px; color: var(--color-text-primary); display: flex; align-items: center; gap: 8px; }
+  .attractions-list li:last-child { border-bottom: none; }
+  .att-icon { font-size: 16px; }
+  .cost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cost-table th { text-align: left; color: var(--color-text-secondary); font-weight: 500; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .cost-table td { padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .cost-table td:last-child { text-align: right; font-weight: 500; color: #1a6b4a; }
+  .cost-total { display: flex; justify-content: space-between; margin-top: 10px; font-size: 15px; font-weight: 500; }
+  .info-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .info-card { background: var(--color-background-secondary); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .info-label { color: var(--color-text-secondary); font-size: 12px; margin-bottom: 2px; }
+  .info-val { color: var(--color-text-primary); font-weight: 500; }
+  .desc-text { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  /* RATING */
+  .rating-section { margin-top: 1rem; background: var(--color-background-secondary); border-radius: 10px; padding: 14px; }
+  .rating-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary); }
+  .star-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .star-btn { background: none; border: none; font-size: 22px; cursor: pointer; opacity: 0.4; transition: opacity 0.1s; padding: 0; }
+  .star-btn.lit { opacity: 1; }
+  .rating-submit { background: #1a6b4a; color: #fff; border: none; border-radius: 7px; padding: 7px 20px; font-size: 13px; cursor: pointer; margin-right: 8px; }
+  .rating-submit:hover { background: #145c3d; }
+  .rating-msg { font-size: 13px; color: var(--color-text-secondary); margin-top: 6px; }
+  .avg-rating { font-size: 13px; color: var(--color-text-secondary); }
+
+  /* COMPARE PAGE */
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .cmp-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 12px; text-align: center; }
+  .cmp-icon { font-size: 28px; margin-bottom: 6px; }
+  .cmp-city { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .cmp-price { font-size: 13px; color: #1a6b4a; font-weight: 500; margin: 4px 0; }
+  .cmp-stars { font-size: 12px; color: #e0a800; }
+  .cmp-select { width: 100%; margin-top: 8px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: 6px; padding: 5px; font-size: 12px; cursor: pointer; color: var(--color-text-primary); }
+  .cmp-select:hover { background: var(--color-background-tertiary); }
+  .cmp-result { margin-top: 1rem; background: var(--color-background-secondary); border-radius: 10px; padding: 14px; }
+  .cmp-result-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary); }
+  .cmp-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .cmp-row:last-child { border: none; }
+  .cmp-bar-wrap { flex: 1; margin: 0 10px; height: 8px; background: var(--color-background-primary); border-radius: 4px; overflow: hidden; }
+  .cmp-bar { height: 100%; background: #1a6b4a; border-radius: 4px; transition: width 0.4s; }
+
+  /* WISHLIST PAGE */
+  .wishlist-empty { text-align: center; color: var(--color-text-secondary); font-size: 14px; padding: 2rem 0; }
+  .wishlist-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; margin-bottom: 8px; }
+  .wl-left { display: flex; align-items: center; gap: 10px; }
+  .wl-icon { font-size: 22px; }
+  .wl-city { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .wl-price { font-size: 12px; color: #1a6b4a; }
+  .wl-remove { background: #fee2e2; color: #a32d2d; border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .wl-remove:hover { background: #fca5a5; }
+  .wl-book { background: #1a6b4a; color: #fff; border: none; border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; margin-right: 6px; }
+  .wl-book:hover { background: #145c3d; }
+
+  /* BOOKING MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 99; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--color-background-primary); border-radius: 14px; padding: 1.5rem; width: min(380px, 90%); border: 0.5px solid var(--color-border-secondary); }
+  .modal-title { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; }
+  .modal-field { margin-bottom: 10px; }
+  .modal-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .modal-input { width: 100%; padding: 8px 10px; font-size: 14px; border: 0.5px solid var(--color-border-secondary); border-radius: 8px; background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .modal-row { display: flex; gap: 8px; margin-top: 12px; }
+  .modal-confirm { flex: 1; background: #1a6b4a; color: #fff; border: none; border-radius: 8px; padding: 9px; font-size: 14px; cursor: pointer; }
+  .modal-confirm:hover { background: #145c3d; }
+  .modal-cancel { flex: 1; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: 8px; padding: 9px; font-size: 14px; cursor: pointer; color: var(--color-text-primary); }
+  .modal-cancel:hover { background: var(--color-background-tertiary); }
+  .modal-success { text-align: center; padding: 1rem 0; }
+  .modal-success-icon { font-size: 40px; margin-bottom: 8px; }
+  .modal-success-text { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .modal-success-sub { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+  .modal-close-btn { width: 100%; margin-top: 14px; background: #1a6b4a; color: #fff; border: none; border-radius: 8px; padding: 9px; font-size: 14px; cursor: pointer; }
+
+  /* MISC */
+  .section-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; }
+  .badge-green { background: #e6f4ed; color: #1a6b4a; }
+  .badge-blue { background: #e6f1fb; color: #185fa5; }
+  .badge-amber { background: #faeeda; color: #854f0b; }
+  .add-wish-btn { background: #e6f4ed; color: #1a6b4a; border: 0.5px solid #1a6b4a; border-radius: 7px; padding: 7px 16px; font-size: 13px; cursor: pointer; }
+  .add-wish-btn:hover { background: #d1eadd; }
+  .book-now-btn { background: #1a6b4a; color: #fff; border: none; border-radius: 7px; padding: 7px 20px; font-size: 13px; cursor: pointer; }
+  .book-now-btn:hover { background: #145c3d; }
+  .share-btn { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: 7px; padding: 7px 14px; font-size: 13px; cursor: pointer; color: var(--color-text-primary); }
+  .share-btn:hover { background: var(--color-background-tertiary); }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1a6b4a; color: #fff; padding: 10px 22px; border-radius: 8px; font-size: 13px; z-index: 200; display: none; }
+</style>
+
+<h2 class="sr-only">Interactive Tour and Tourism Management System — explore destinations, view costs, attractions, rate and wishlist destinations, compare prices, and book trips.</h2>
+
+<div id="app">
+
+  <div class="header">
+    <div>
+      <div class="header-title">Tour & Tourism Management</div>
+      <div class="header-sub">Explore destinations · Compare costs · Book your dream trip</div>
+    </div>
+    <div class="header-globe">✈</div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div class="search-row">
+      <input class="search-input" id="search-input" type="text" placeholder="Search destinations..." oninput="searchDest()" />
+      <button class="filter-btn" onclick="filterCheap()">Filter: Budget</button>
+      <button class="filter-btn" onclick="filterTop()">Filter: Top Rated</button>
+      <button class="search-btn" onclick="clearFilter()">Clear</button>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn active" onclick="showPage('home',this)">Home</button>
+      <button class="nav-btn" onclick="showPage('compare',this)">Compare</button>
+      <button class="nav-btn" onclick="showPage('wishlist',this)">Wishlist</button>
+      <button class="nav-btn" onclick="showPage('about',this)">About</button>
+    </div>
+    <div class="section-title">Popular Destinations</div>
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+
+  <!-- DETAIL PAGE -->
+  <div class="page" id="page-detail">
+    <button class="back-btn" onclick="goHome()">← Back to Destinations</button>
+    <div id="detail-content"></div>
+  </div>
+
+  <!-- COMPARE PAGE -->
+  <div class="page" id="page-compare">
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="showPage('home',this)">Home</button>
+      <button class="nav-btn active" onclick="showPage('compare',this)">Compare</button>
+      <button class="nav-btn" onclick="showPage('wishlist',this)">Wishlist</button>
+      <button class="nav-btn" onclick="showPage('about',this)">About</button>
+    </div>
+    <div class="section-title">Compare Destinations</div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;">Select any two destinations to compare their cost and rating side by side.</p>
+    <div class="compare-grid" id="compare-grid"></div>
+    <div class="cmp-result" id="cmp-result" style="display:none;"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;">
+      <button class="search-btn" onclick="runCompare()">Compare Selected</button>
+      <button class="filter-btn" onclick="clearCompare()">Clear Selection</button>
+    </div>
+  </div>
+
+  <!-- WISHLIST PAGE -->
+  <div class="page" id="page-wishlist">
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="showPage('home',this)">Home</button>
+      <button class="nav-btn" onclick="showPage('compare',this)">Compare</button>
+      <button class="nav-btn active" onclick="showPage('wishlist',this)">Wishlist</button>
+      <button class="nav-btn" onclick="showPage('about',this)">About</button>
+    </div>
+    <div class="section-title">My Wishlist</div>
+    <div id="wishlist-content"></div>
+  </div>
+
+  <!-- ABOUT PAGE -->
+  <div class="page" id="page-about">
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="showPage('home',this)">Home</button>
+      <button class="nav-btn" onclick="showPage('compare',this)">Compare</button>
+      <button class="nav-btn" onclick="showPage('wishlist',this)">Wishlist</button>
+      <button class="nav-btn active" onclick="showPage('about',this)">About</button>
+    </div>
+    <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:1.2rem;">
+      <div style="font-size:32px;margin-bottom:8px;">🌍</div>
+      <div style="font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;">Tour & Tourism Management System</div>
+      <div style="font-size:14px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:14px;">This is a college-level interactive Tour and Tourism Management project. It allows users to explore travel destinations, view estimated travel costs, discover famous tourist attractions, compare destinations, maintain a wishlist, and book trips.</div>
+      <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;">Features</div>
+      <ul style="font-size:13px;color:var(--color-text-secondary);line-height:2;padding-left:1.2rem;">
+        <li>Browse 6 international destinations</li>
+        <li>Detailed cost breakdown per destination</li>
+        <li>Famous attractions with icons</li>
+        <li>Star rating system with averages</li>
+        <li>Wishlist: save & remove destinations</li>
+        <li>Side-by-side destination comparison</li>
+        <li>Search & filter (budget / top rated)</li>
+        <li>Simulated booking with confirmation</li>
+        <li>Share destination (copies link)</li>
+      </ul>
+      <div style="margin-top:14px;font-size:13px;color:var(--color-text-secondary);">Built with: HTML, CSS, JavaScript · Google Fonts · No external libraries</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const destinations = [
+  {
+    id:"nyc", city:"New York", country:"USA", icon:"🗽",
+    banner:"#d4f0e8",
+    price:2400, currency:"USD",
+    tags:["Culture","Shopping","Food"],
+    bestTime:"Apr – Jun, Sep – Nov",
+    duration:"5–7 days",
+    language:"English",
+    desc:"New York City is a global metropolis known for its iconic skyline, diverse culture, world-class museums, and vibrant neighborhoods from Manhattan to Brooklyn.",
+    attractions:[
+      {icon:"🗽",name:"Statue of Liberty"},
+      {icon:"🌳",name:"Central Park"},
+      {icon:"🏙️",name:"Times Square"},
+      {icon:"🎨",name:"Metropolitan Museum of Art"},
+      {icon:"🌉",name:"Brooklyn Bridge"},
+      {icon:"🛍️",name:"Fifth Avenue Shopping"}
+    ],
+    costs:[
+      {item:"Return Flight",cost:900},
+      {item:"Hotel (5 nights)",cost:800},
+      {item:"Food & Dining",cost:300},
+      {item:"Sightseeing & Tours",cost:250},
+      {item:"Local Transport",cost:150}
+    ]
+  },
+  {
+    id:"par", city:"Paris", country:"France", icon:"🗼",
+    banner:"#e8e8f8",
+    price:2100, currency:"EUR",
+    tags:["Romance","Art","History"],
+    bestTime:"Apr – Jun, Sep – Oct",
+    duration:"4–6 days",
+    language:"French",
+    desc:"Paris, the City of Light, enchants visitors with its iconic Eiffel Tower, world-renowned cuisine, fashion, and a treasure trove of art inside the Louvre.",
+    attractions:[
+      {icon:"🗼",name:"Eiffel Tower"},
+      {icon:"🖼️",name:"The Louvre Museum"},
+      {icon:"⛪",name:"Notre-Dame Cathedral"},
+      {icon:"🎨",name:"Musée d'Orsay"},
+      {icon:"🛍️",name:"Champs-Élysées"},
+      {icon:"🏰",name:"Palace of Versailles"}
+    ],
+    costs:[
+      {item:"Return Flight",cost:750},
+      {item:"Hotel (5 nights)",cost:700},
+      {item:"Food & Dining",cost:280},
+      {item:"Sightseeing & Tours",cost:220},
+      {item:"Local Transport",cost:150}
+    ]
+  },
+  {
+    id:"tok", city:"Tokyo", country:"Japan", icon:"🏯",
+    banner:"#fde8e8",
+    price:2800, currency:"JPY",
+    tags:["Tech","Culture","Food"],
+    bestTime:"Mar – May, Oct – Nov",
+    duration:"6–8 days",
+    language:"Japanese",
+    desc:"Tokyo blends ultra-modern skyscrapers with ancient temples and shrines, offering a unique journey through time with extraordinary food and pop culture.",
+    attractions:[
+      {icon:"⛩️",name:"Senso-ji Temple"},
+      {icon:"🗼",name:"Tokyo Tower"},
+      {icon:"🌸",name:"Shinjuku Gyoen Garden"},
+      {icon:"🎮",name:"Akihabara Electronics Town"},
+      {icon:"🏔️",name:"Mount Fuji Day Trip"},
+      {icon:"🍣",name:"Tsukiji Outer Market"}
+    ],
+    costs:[
+      {item:"Return Flight",cost:1100},
+      {item:"Hotel (6 nights)",cost:900},
+      {item:"Food & Dining",cost:350},
+      {item:"Sightseeing & Tours",cost:280},
+      {item:"Local Transport",cost:170}
+    ]
+  },
+  {
+    id:"dub", city:"Dubai", country:"UAE", icon:"🏙️",
+    banner:"#faeeda",
+    price:2000, currency:"AED",
+    tags:["Luxury","Shopping","Desert"],
+    bestTime:"Nov – Mar",
+    duration:"4–6 days",
+    language:"Arabic / English",
+    desc:"Dubai is a city of superlatives — tallest tower, largest mall, most extravagant hotels — set against a stunning desert backdrop and a vibrant multicultural scene.",
+    attractions:[
+      {icon:"🏙️",name:"Burj Khalifa"},
+      {icon:"🛍️",name:"Dubai Mall"},
+      {icon:"🌊",name:"Palm Jumeirah"},
+      {icon:"🏜️",name:"Desert Safari"},
+      {icon:"⛵",name:"Dubai Creek Dhow Cruise"},
+      {icon:"🎡",name:"Global Village"}
+    ],
+    costs:[
+      {item:"Return Flight",cost:700},
+      {item:"Hotel (5 nights)",cost:750},
+      {item:"Food & Dining",cost:250},
+      {item:"Sightseeing & Tours",cost:200},
+      {item:"Local Transport",cost:100}
+    ]
+  },
+  {
+    id:"lon", city:"London", country:"UK", icon:"🎡",
+    banner:"#e0f0fa",
+    price:2300, currency:"GBP",
+    tags:["History","Culture","Royalty"],
+    bestTime:"May – Sep",
+    duration:"5–7 days",
+    language:"English",
+    desc:"London is a world capital brimming with history — from the Tower of London to Buckingham Palace — alongside cutting-edge art, theatre, and diverse cuisine.",
+    attractions:[
+      {icon:"🎡",name:"London Eye"},
+      {icon:"🏰",name:"Tower of London"},
+      {icon:"👑",name:"Buckingham Palace"},
+      {icon:"🖼️",name:"British Museum"},
+      {icon:"🌉",name:"Tower Bridge"},
+      {icon:"🎭",name:"West End Theatre"}
+    ],
+    costs:[
+      {item:"Return Flight",cost:850},
+      {item:"Hotel (5 nights)",cost:850},
+      {item:"Food & Dining",cost:300},
+      {item:"Sightseeing & Tours",cost:200},
+      {item:"Local Transport",cost:100}
+    ]
+  },
+  {
+    id:"rom", city:"Rome", country:"Italy", icon:"🏛️",
+    banner:"#f5e8d0",
+    price:1900, currency:"EUR",
+    tags:["History","Food","Art"],
+    bestTime:"Apr – Jun, Sep – Oct",
+    duration:"4–5 days",
+    language:"Italian",
+    desc:"Rome, the Eternal City, is an open-air museum where ancient ruins, Renaissance art, and incredible food come together in one unforgettable destination.",
+    attractions:[
+      {icon:"🏛️",name:"Colosseum"},
+      {icon:"⛲",name:"Trevi Fountain"},
+      {icon:"🇻🇦",name:"Vatican & Sistine Chapel"},
+      {icon:"🌿",name:"Roman Forum"},
+      {icon:"🏰",name:"Castel Sant'Angelo"},
+      {icon:"🍕",name:"Trastevere Neighborhood"}
+    ],
+    costs:[
+      {item:"Return Flight",cost:650},
+      {item:"Hotel (4 nights)",cost:600},
+      {item:"Food & Dining",cost:280},
+      {item:"Sightseeing & Tours",cost:220},
+      {item:"Local Transport",cost:150}
+    ]
+  }
+];
+
+let ratings = {};
+let wishlist = [];
+let compareSelected = [];
+let activeFilter = null;
+
+function getTotal(d){ return d.costs.reduce((a,c)=>a+c.cost,0); }
+function getAvgRating(id){ const r=ratings[id]; if(!r||!r.count)return 0; return +(r.sum/r.count).toFixed(1); }
+function stars(n){ let s=""; for(let i=1;i<=5;i++) s+= i<=Math.round(n)?"★":"☆"; return s; }
+
+function renderHome(data){
+  const grid = document.getElementById("cards-grid");
+  grid.innerHTML = "";
+  if(!data.length){ grid.innerHTML="<div style='color:var(--color-text-secondary);font-size:14px;padding:1rem;'>No destinations found.</div>"; return; }
+  data.forEach(d=>{
+    const avg=getAvgRating(d.id);
+    const inWish=wishlist.includes(d.id);
+    const card=document.createElement("div");
+    card.className="dest-card";
+    card.innerHTML=`
+      <div class="card-banner" style="background:${d.banner}">${d.icon}</div>
+      <div class="card-body">
+        <div class="card-city">${d.city}</div>
+        <div class="card-country">${d.country}</div>
+        <div class="card-price">From $${getTotal(d).toLocaleString()}</div>
+        <div class="card-stars">${stars(avg)} <span style="font-size:11px;color:var(--color-text-secondary)">${avg>0?avg+" / 5":"Not rated"}</span></div>
+        <button class="view-btn" onclick="openDetail('${d.id}')">View Details</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderCompare(){
+  const grid=document.getElementById("compare-grid");
+  grid.innerHTML="";
+  destinations.forEach(d=>{
+    const sel=compareSelected.includes(d.id);
+    const div=document.createElement("div");
+    div.className="cmp-card";
+    div.style.border=sel?"2px solid #1a6b4a":"0.5px solid var(--color-border-tertiary)";
+    const avg=getAvgRating(d.id);
+    div.innerHTML=`
+      <div class="cmp-icon">${d.icon}</div>
+      <div class="cmp-city">${d.city}</div>
+      <div class="cmp-price">$${getTotal(d).toLocaleString()}</div>
+      <div class="cmp-stars">${stars(avg)} ${avg||"—"}</div>
+      <button class="cmp-select" onclick="toggleCompare('${d.id}')">${sel?"✓ Selected":"Select"}</button>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function toggleCompare(id){
+  if(compareSelected.includes(id)){ compareSelected=compareSelected.filter(x=>x!==id); }
+  else if(compareSelected.length<2){ compareSelected.push(id); }
+  else{ showToast("Select only 2 destinations."); }
+  renderCompare();
+  document.getElementById("cmp-result").style.display="none";
+}
+
+function clearCompare(){ compareSelected=[]; renderCompare(); document.getElementById("cmp-result").style.display="none"; }
+
+function runCompare(){
+  if(compareSelected.length!==2){ showToast("Please select exactly 2 destinations."); return; }
+  const a=destinations.find(d=>d.id===compareSelected[0]);
+  const b=destinations.find(d=>d.id===compareSelected[1]);
+  const maxPrice=Math.max(getTotal(a),getTotal(b));
+  const maxRating=5;
+  const div=document.getElementById("cmp-result");
+  div.style.display="block";
+  div.innerHTML=`
+    <div class="cmp-result-title">Comparison: ${a.city} vs ${b.city}</div>
+    <div class="cmp-row"><span style="width:70px;font-size:13px;">&nbsp;</span><span style="flex:1;text-align:center;font-size:13px;font-weight:500;">${a.city}</span><span style="width:40px"></span><span style="flex:1;text-align:center;font-size:13px;font-weight:500;">${b.city}</span></div>
+    <div class="cmp-row">
+      <span style="width:70px;font-size:12px;color:var(--color-text-secondary);">Total Cost</span>
+      <div class="cmp-bar-wrap"><div class="cmp-bar" style="width:${(getTotal(a)/maxPrice)*100}%"></div></div>
+      <span style="width:60px;text-align:center;font-size:12px;color:#1a6b4a;font-weight:500;">$${getTotal(a).toLocaleString()}</span>
+      <div class="cmp-bar-wrap"><div class="cmp-bar" style="width:${(getTotal(b)/maxPrice)*100}%"></div></div>
+      <span style="width:60px;text-align:center;font-size:12px;color:#1a6b4a;font-weight:500;">$${getTotal(b).toLocaleString()}</span>
+    </div>
+    <div class="cmp-row">
+      <span style="width:70px;font-size:12px;color:var(--color-text-secondary);">Rating</span>
+      <div class="cmp-bar-wrap"><div class="cmp-bar" style="width:${(getAvgRating(a.id)/maxRating)*100}%"></div></div>
+      <span style="width:60px;text-align:center;font-size:12px;font-weight:500;">${getAvgRating(a.id)||"—"}</span>
+      <div class="cmp-bar-wrap"><div class="cmp-bar" style="width:${(getAvgRating(b.id)/maxRating)*100}%"></div></div>
+      <span style="width:60px;text-align:center;font-size:12px;font-weight:500;">${getAvgRating(b.id)||"—"}</span>
+    </div>
+    <div class="cmp-row">
+      <span style="width:70px;font-size:12px;color:var(--color-text-secondary);">Duration</span>
+      <span style="flex:1;text-align:center;font-size:12px;">${a.duration}</span>
+      <span style="width:40px"></span>
+      <span style="flex:1;text-align:center;font-size:12px;">${b.duration}</span>
+    </div>
+    <div class="cmp-row">
+      <span style="width:70px;font-size:12px;color:var(--color-text-secondary);">Language</span>
+      <span style="flex:1;text-align:center;font-size:12px;">${a.language}</span>
+      <span style="width:40px"></span>
+      <span style="flex:1;text-align:center;font-size:12px;">${b.language}</span>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);">
+      ${getTotal(a)<getTotal(b)?`✅ ${a.city} is cheaper by $${(getTotal(b)-getTotal(a)).toLocaleString()}`:`✅ ${b.city} is cheaper by $${(getTotal(a)-getTotal(b)).toLocaleString()}`}
+    </div>
+  `;
+}
+
+function renderWishlist(){
+  const div=document.getElementById("wishlist-content");
+  if(!wishlist.length){ div.innerHTML='<div class="wishlist-empty">Your wishlist is empty.<br>Add destinations from the home page.</div>'; return; }
+  div.innerHTML="";
+  wishlist.forEach(id=>{
+    const d=destinations.find(x=>x.id===id);
+    const item=document.createElement("div");
+    item.className="wishlist-item";
+    item.innerHTML=`
+      <div class="wl-left">
+        <div class="wl-icon">${d.icon}</div>
+        <div>
+          <div class="wl-city">${d.city}, ${d.country}</div>
+          <div class="wl-price">Est. $${getTotal(d).toLocaleString()}</div>
+        </div>
+      </div>
+      <div>
+        <button class="wl-book" onclick="openBooking('${d.id}')">Book Now</button>
+        <button class="wl-remove" onclick="removeWish('${d.id}')">Remove</button>
+      </div>
+    `;
+    div.appendChild(item);
+  });
+}
+
+function removeWish(id){ wishlist=wishlist.filter(x=>x!==id); renderWishlist(); showToast("Removed from wishlist."); }
+
+function openDetail(id){
+  const d=destinations.find(x=>x.id===id);
+  if(!d) return;
+  const inWish=wishlist.includes(id);
+  const avg=getAvgRating(id);
+  const totalCost=getTotal(d);
+
+  document.getElementById("detail-content").innerHTML=`
+    <div class="detail-banner" style="background:${d.banner}">${d.icon}</div>
+    <div class="detail-top">
+      <div>
+        <div class="detail-city">${d.city}</div>
+        <div class="detail-country">${d.country} · ${d.language}</div>
+      </div>
+      <div class="detail-badge">Est. $${totalCost.toLocaleString()} total</div>
+    </div>
+    <div class="badge-row">
+      ${d.tags.map(t=>`<span class="badge badge-green">${t}</span>`).join("")}
+      <span class="badge badge-blue">Best time: ${d.bestTime}</span>
+      <span class="badge badge-amber">Duration: ${d.duration}</span>
+    </div>
+
+    <div class="detail-tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-overview')">Overview</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-costs')">Cost Breakdown</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-attractions')">Attractions</button>
+    </div>
+
+    <div class="tab-content active" id="tab-overview">
+      <div class="info-row">
+        <div class="info-card"><div class="info-label">Best Season</div><div class="info-val">${d.bestTime}</div></div>
+        <div class="info-card"><div class="info-label">Ideal Duration</div><div class="info-val">${d.duration}</div></div>
+        <div class="info-card"><div class="info-label">Language</div><div class="info-val">${d.language}</div></div>
+        <div class="info-card"><div class="info-label">Avg Rating</div><div class="info-val">${avg>0?avg+" / 5 "+stars(avg):"Not rated yet"}</div></div>
+      </div>
+      <p class="desc-text">${d.desc}</p>
+    </div>
+
+    <div class="tab-content" id="tab-costs">
+      <table class="cost-table">
+        <thead><tr><th>Item</th><th style="text-align:right">Est. Cost</th></tr></thead>
+        <tbody>${d.costs.map(c=>`<tr><td>${c.item}</td><td>$${c.cost.toLocaleString()}</td></tr>`).join("")}</tbody>
+      </table>
+      <div class="cost-total"><span>Total Estimated Cost</span><span style="color:#1a6b4a">$${totalCost.toLocaleString()}</span></div>
+    </div>
+
+    <div class="tab-content" id="tab-attractions">
+      <ul class="attractions-list">
+        ${d.attractions.map(a=>`<li><span class="att-icon">${a.icon}</span>${a.name}</li>`).join("")}
+      </ul>
+    </div>
+
+    <div class="rating-section" id="rating-section-${id}">
+      <div class="rating-title">Rate this destination</div>
+      <div class="star-row" id="stars-${id}">
+        ${[1,2,3,4,5].map(i=>`<button class="star-btn" data-val="${i}" onclick="hoverStar('${id}',${i})">★</button>`).join("")}
+      </div>
+      <button class="rating-submit" onclick="submitRating('${id}')">Submit Rating</button>
+      <div class="avg-rating">${avg>0?`Community avg: ${avg}/5 (${ratings[id]?.count||0} vote${ratings[id]?.count===1?"":"s"})`:"Be the first to rate!"}</div>
+      <div class="rating-msg" id="rating-msg-${id}"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap;">
+      <button class="book-now-btn" onclick="openBooking('${id}')">Book Now</button>
+      <button class="add-wish-btn" id="wish-btn-${id}" onclick="toggleWish('${id}')">${inWish?"❤ In Wishlist":"♡ Add to Wishlist"}</button>
+      <button class="share-btn" onclick="shareDestination('${d.city}')">Share</button>
+    </div>
+  `;
+
+  showPage('detail');
+}
+
+let selectedRating = {};
+
+function hoverStar(id, val){
+  selectedRating[id]=val;
+  const btns=document.querySelectorAll(`#stars-${id} .star-btn`);
+  btns.forEach(b=>{ b.classList.toggle("lit", parseInt(b.dataset.val)<=val); });
+}
+
+function submitRating(id){
+  const val=selectedRating[id];
+  if(!val){ showToast("Please select a star rating first."); return; }
+  if(!ratings[id]) ratings[id]={sum:0,count:0};
+  ratings[id].sum+=val; ratings[id].count++;
+  const avg=getAvgRating(id);
+  const msg=document.getElementById(`rating-msg-${id}`);
+  if(msg) msg.textContent=`Thanks! You rated ${val}/5. Community avg: ${avg}/5 (${ratings[id].count} vote${ratings[id].count===1?"":"s"})`;
+  const avgEl=document.querySelector(`#rating-section-${id} .avg-rating`);
+  if(avgEl) avgEl.textContent=`Community avg: ${avg}/5 (${ratings[id].count} vote${ratings[id].count===1?"":"s"})`;
+  showToast("Rating submitted! ★".repeat(val));
+}
+
+function toggleWish(id){
+  if(wishlist.includes(id)){ wishlist=wishlist.filter(x=>x!==id); showToast("Removed from wishlist."); }
+  else{ wishlist.push(id); showToast("Added to wishlist!"); }
+  const btn=document.getElementById(`wish-btn-${id}`);
+  if(btn) btn.textContent=wishlist.includes(id)?"❤ In Wishlist":"♡ Add to Wishlist";
+}
+
+function shareDestination(city){
+  const text=`Check out ${city} on Tour & Tourism Management System!`;
+  if(navigator.clipboard){ navigator.clipboard.writeText(text); }
+  showToast("Link copied to clipboard!");
+}
+
+function openBooking(id){
+  const d=destinations.find(x=>x.id===id);
+  document.getElementById("modal-body").innerHTML=`
+    <div class="modal-title">Book Trip to ${d.city} ${d.icon}</div>
+    <div class="modal-field"><div class="modal-label">Full Name</div><input class="modal-input" id="book-name" type="text" placeholder="Your full name" /></div>
+    <div class="modal-field"><div class="modal-label">Email Address</div><input class="modal-input" id="book-email" type="email" placeholder="your@email.com" /></div>
+    <div class="modal-field"><div class="modal-label">Travel Date</div><input class="modal-input" id="book-date" type="date" /></div>
+    <div class="modal-field"><div class="modal-label">Number of Travellers</div><input class="modal-input" id="book-pax" type="number" min="1" max="10" value="1" /></div>
+    <div style="margin-top:10px;padding:10px;background:var(--color-background-secondary);border-radius:8px;font-size:13px;color:var(--color-text-secondary);">
+      Est. Total: <strong style="color:#1a6b4a;" id="book-total">$${getTotal(d).toLocaleString()}</strong>
+    </div>
+    <div class="modal-row">
+      <button class="modal-confirm" onclick="confirmBooking('${id}')">Confirm Booking</button>
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  `;
+  document.getElementById("modal").classList.add("open");
+  const pax=document.getElementById("book-pax");
+  if(pax) pax.oninput=function(){ document.getElementById("book-total").textContent="$"+(getTotal(d)*parseInt(this.value||1)).toLocaleString(); };
+}
+
+function confirmBooking(id){
+  const name=document.getElementById("book-name").value.trim();
+  const email=document.getElementById("book-email").value.trim();
+  const date=document.getElementById("book-date").value;
+  if(!name||!email||!date){ showToast("Please fill all fields."); return; }
+  const d=destinations.find(x=>x.id===id);
+  const pax=parseInt(document.getElementById("book-pax").value||1);
+  document.getElementById("modal-body").innerHTML=`
+    <div class="modal-success">
+      <div class="modal-success-icon">✅</div>
+      <div class="modal-success-text">Booking Confirmed!</div>
+      <div class="modal-success-sub">${name}, your trip to ${d.city} is booked for ${date}.<br>${pax} traveller${pax>1?"s":""} · Est. $${(getTotal(d)*pax).toLocaleString()}</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);">Confirmation will be sent to ${email}</div>
+      <button class="modal-close-btn" onclick="closeModal()">Close</button>
+    </div>
+  `;
+}
+
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+
+function switchTab(btn, tabId){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  const t=document.getElementById(tabId);
+  if(t) t.classList.add("active");
+}
+
+function showPage(name, btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  if(name==="compare") renderCompare();
+  if(name==="wishlist") renderWishlist();
+}
+
+function goHome(){ showPage("home"); }
+
+function searchDest(){
+  const q=document.getElementById("search-input").value.toLowerCase();
+  activeFilter=null;
+  const filtered=destinations.filter(d=>d.city.toLowerCase().includes(q)||d.country.toLowerCase().includes(q)||d.tags.some(t=>t.toLowerCase().includes(q)));
+  renderHome(filtered);
+}
+
+function filterCheap(){
+  document.getElementById("search-input").value="";
+  const sorted=[...destinations].sort((a,b)=>getTotal(a)-getTotal(b));
+  activeFilter="budget";
+  renderHome(sorted);
+  showToast("Sorted by lowest cost first.");
+}
+
+function filterTop(){
+  document.getElementById("search-input").value="";
+  const sorted=[...destinations].sort((a,b)=>getAvgRating(b.id)-getAvgRating(a.id));
+  activeFilter="top";
+  renderHome(sorted);
+  showToast("Sorted by top rating first.");
+}
+
+function clearFilter(){
+  document.getElementById("search-input").value="";
+  activeFilter=null;
+  renderHome(destinations);
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.style.display="block";
+  clearTimeout(t._to);
+  t._to=setTimeout(()=>t.style.display="none",2200);
+}
+
+renderHome(destinations);
+</script>
